@@ -1,0 +1,5 @@
+# Full-frame square resize for the stock EfficientAD-S geometry.
+resize: 256
+crop: 256
+letterbox: false
+square_resize: true

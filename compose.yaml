@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:${VISA_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ./models/patchcore-local-v1
+        target: /app/models/patchcore-local-v1
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 4.0
+    mem_limit: 8g
+    memswap_limit: 8g
+    pids_limit: 128
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

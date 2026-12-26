@@ -1,0 +1,32 @@
+services:
+  api:
+    environment:
+      VISA_COMPOSE_DEMO: "1"
+  ui:
+    build: ./demo/ui
+    platform: linux/amd64
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:7860:7860"
+    environment:
+      VISA_API: http://api:8000
+      VISA_EXAMPLES: /examples
+      VISA_CONTAINER: "1"
+    volumes:
+      - type: bind
+        source: ./artifacts/demo-examples
+        target: /examples
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 128
+    restart: "no"

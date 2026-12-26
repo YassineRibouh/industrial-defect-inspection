@@ -1,0 +1,4 @@
+# CPU demo runtime. Training libraries are unnecessary for local inference.
+numpy==2.2.6
+Pillow==13.0.0
+onnxruntime==1.24.4

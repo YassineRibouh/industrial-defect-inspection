@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 438" role="img" aria-labelledby="title description">
+<title id="title">Good parts sent to review by product</title>
+<desc id="description">False alarms range from 8% to 80% of good validation parts at full validation recall. Counts show flagged over total good parts.</desc>
+<rect width="920" height="438" rx="18" fill="#102e32"/>
+<g font-family="Arial, sans-serif" fill="#f3faf9">
+<text x="32" y="40" font-size="16" letter-spacing="2" fill="#77e6ce">VALIDATION   /   PATCHCORE 1%</text>
+<text x="32" y="82" font-size="31" font-weight="bold">How often did good parts go to review?</text>
+<text x="32" y="114" font-size="18" fill="#c4dcde">Each product uses its lowest observed defect score as the cutoff.</text>
+<g transform="translate(32 160)" font-size="17">
+<text>Capsules</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="125.60" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">80%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">24/30</text></g>
+<g transform="translate(32 200)" font-size="17">
+<text>Cashew</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="125.60" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">80%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">20/25</text></g>
+<g transform="translate(32 240)" font-size="17">
+<text>Macaroni 2</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="125.60" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">80%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">40/50</text></g>
+<g transform="translate(32 280)" font-size="17">
+<text>Fryum</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="106.76" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">68%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">17/25</text></g>
+<g transform="translate(32 320)" font-size="17">
+<text>PCB1</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="81.64" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">52%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">26/50</text></g>
+<g transform="translate(32 360)" font-size="17">
+<text>Macaroni 1</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="78.50" height="13" rx="4" fill="#ffbc76"/>
+<text x="338" text-anchor="end" font-weight="bold">50%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">25/50</text></g>
+<g transform="translate(474 160)" font-size="17">
+<text>PCB2</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="69.08" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">44%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">22/50</text></g>
+<g transform="translate(474 200)" font-size="17">
+<text>Chewing gum</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="62.80" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">40%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">10/25</text></g>
+<g transform="translate(474 240)" font-size="17">
+<text>PCB3</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="62.80" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">40%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">20/50</text></g>
+<g transform="translate(474 280)" font-size="17">
+<text>PCB4</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="31.40" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">20%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">10/50</text></g>
+<g transform="translate(474 320)" font-size="17">
+<text>Candle</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="18.84" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">12%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">6/50</text></g>
+<g transform="translate(474 360)" font-size="17">
+<text>Pipe fryum</text>
+<rect x="124" y="-13" width="157" height="13" rx="4" fill="#345459"/>
+<rect x="124" y="-13" width="12.56" height="13" rx="4" fill="#65dfc8"/>
+<text x="338" text-anchor="end" font-weight="bold">8%</text>
+<text x="408" text-anchor="end" fill="#c4dcde">2/25</text></g>
+<path d="M32 380H888" stroke="#487075"/>
+<text x="32" y="414" font-size="17" fill="#d2e8e7">Counts show flagged / good parts. Amber marks products where at least half went to review.</text></g></svg>

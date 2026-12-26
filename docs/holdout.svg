@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="404" viewBox="0 0 1040 404" role="img" aria-labelledby="heading desc">
+<title id="heading">What happened to the 1,082 holdout images?</title>
+<desc id="desc">The model flagged 587 of 600 defects, missed 13, flagged 224 of 482 good parts and left 258 good parts unflagged.</desc>
+<rect width="1040" height="404" rx="20" fill="#102e32"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#f3faf9">
+<g font-size="16" letter-spacing="2" fill="#83e9d8" font-weight="bold"><text x="40" y="46">INDEPENDENT HOLDOUT</text><text x="1000" y="46" text-anchor="end">12 PRODUCTS  /  1,082 IMAGES</text></g>
+<text x="40" y="98" font-weight="bold" font-size="34">Which parts did the model send to review?</text>
+<g font-size="21"><text x="40" y="156" font-weight="bold">Defective parts</text><text x="1000" y="156" text-anchor="end">587 flagged · 13 missed</text>
+<text x="40" y="250" font-weight="bold">Good parts</text><text x="1000" y="250" text-anchor="end">224 flagged · 258 left unflagged</text></g>
+<g fill="#35555a"><rect x="40" y="172" width="960" height="42" rx="6"/><rect x="40" y="266" width="960" height="42" rx="6"/></g>
+<rect x="40" y="172" width="939.2" height="42" rx="6" fill="#74e4cb"/>
+<rect x="40" y="266" width="446.14" height="42" rx="6" fill="#ffbe78"/>
+<g fill="#102e32" font-weight="bold" font-size="20"><text x="56" y="200">97.83% recall</text><text x="56" y="294">46.47% false alarm rate</text></g>
+<path d="M40 339H1000" stroke="#487075"/>
+<text x="40" y="377" font-size="20">811 reviews in total. Of the 271 parts left unflagged, 13 were defective.</text>
+</g></svg>

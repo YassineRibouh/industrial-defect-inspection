@@ -1,0 +1,35 @@
+# Python environments, caches and build output
+.venv/
+.venv-local/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Local settings, datasets and model artifacts
+.env
+/data/
+/models/
+artifacts/
+/mlruns/
+/.idea/
+
+# Model exports, checkpoints and memory banks
+*.pt
+*.ckpt
+*.pth
+*.onnx
+*.bin
+*.xml
+*.safetensors
+memory_bank/
+memory_banks/
+memory-bank/
+memory-banks/
+
+# Local run diagnostics
+startup-network-error.log

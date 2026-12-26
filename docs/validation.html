@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>VisA · Inspection study | Yassine Ribouh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e31;background:#f2f4f1;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e31;color:white}header>div,main,footer{max-width:1180px;margin:auto;padding:20px 30px}
+.flex,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex{justify-content:space-between}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.7px}.logo{display:inline-block;vertical-align:-3px;border:3px dashed #7de0be;width:21px;height:21px;margin-right:10px}
+button,select{font:inherit;font-weight:550;cursor:pointer;padding:9px 14px;border:1px solid #cbd6d1;border-radius:7px;background:white;color:inherit}
+button:hover,select:hover{border-color:#008b72}button[aria-pressed=true]{background:#126854;border-color:#126854;color:white}
+nav button{background:transparent;color:#d9ece7;border-color:transparent}nav button[aria-pressed=true]{background:#d1f6e5;color:#103c36}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.045em;line-height:1.13}h2{font-size:22px;letter-spacing:-.6px}
+small,.tag,th{font:600 12px/1.45 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.07em;color:#476360}
+.tag{color:#176550;margin:9px 0 11px}p,footer{color:#475f60}footer{font-size:13px;border-top:1px solid #cdd9d3}a{color:#0a6659}
+.tools{margin:18px 0;gap:7px}.grid,.cards{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:17px 0}.cards{grid-template-columns:repeat(4,1fr)}
+article{background:white;border:1px solid #d5dfda;border-radius:13px;padding:22px;min-width:0}
+.big{font-size:clamp(25px,3vw,35px);font-weight:650;letter-spacing:-1.3px;display:block;margin:4px 0}
+.note{background:#fff1d9;color:#754411;padding:14px 16px;border-radius:8px;margin-top:16px}.ok{background:#dfefe6;color:#195640}
+figure{margin:0;min-width:0;padding:16px;border-radius:13px;background:#102e31;color:#f1fffb;align-self:start}
+canvas{display:block;width:100%;height:auto;max-height:490px;object-fit:contain;background:#0b2426;border-radius:6px}figcaption{font-size:13px;margin:11px 0 0}
+input{accent-color:#238c73;vertical-align:middle}input[type=range]{width:98px}.dim{font-size:13px;color:#526b6b}
+dl{margin:10px 0}dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e4e9e5}dd{font:600 16px monospace}
+.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:10px 8px;border-bottom:1px solid #e1e9e6}td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#f2f8f6}.meter{display:inline-block;background:#e6eeeb;width:clamp(65px,16vw,210px);height:10px;margin-right:12px;border-radius:2px;overflow:hidden}.meter i{height:100%;display:block;background:#20836c}.meter i.high{background:#c27223}
+[hidden]{display:none!important}.ramp{display:inline-block;background:linear-gradient(90deg,#123334,#ff9935,#ffffc1);width:80px;height:9px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}header>div,main,footer{padding:16px}article{padding:14px}button,select{font-size:14px;padding:8px}.cards{gap:8px}}
+</style>
+<header><div class="flex"><div class="brand"><span class="logo"></span>VisA &nbsp; / &nbsp; Inspection study</div><nav id="nav" aria-label="Views"></nav></div></header>
+<main>
+<div class="tag" id="context"></div>
+<section id="inspect" hidden>
+<h1>What triggered the flag?</h1>
+<p>Explore recorded PatchCore scores. Compare the strongest response with the annotated defect and the actual field of view.</p>
+<div class="tools"><select id="category" aria-label="Product"></select><div id="cases" class="flex"></div></div>
+<div class="grid">
+<figure><canvas id="photo" aria-label="Validation photo with coverage and model response"></canvas>
+<figcaption class="flex"><label><input id="truth" type="checkbox" checked> <span style="color:cyan">●</span> Annotation</label><label><input id="heat" type="checkbox" checked> Response <span class="ramp"></span></label><label>Opacity <input id="alpha" type="range" min="0" max="100" value="74"></label></figcaption>
+<figcaption>White box · model crop &nbsp; ○ · peak &nbsp; / &nbsp; Darkened area · outside the crop</figcaption></figure>
+<article><small>Recorded decision</small><div class="tools mode"></div><div id="outcome" aria-live="polite"></div></article>
+</div>
+<p class="dim">Four products with verified native grids. Cases show the highest and lowest scores per label and the lowest-scoring fully excluded defect where present. The 28 × 28 nearest-neighbor distances are scaled per image for display. Brightness is relative, not a defect probability.</p>
+</section>
+<section id="final" hidden>
+<h1>How well did the frozen cutoffs transfer?</h1>
+<p>One independent evaluation on 1,082 images. All 12 product cutoffs came from validation and stayed fixed.</p>
+<div id="finalcards" class="cards"></div>
+<div class="note">The validation rule caught 600 of 600 known defects by construction. The results below measure new images. Review volume depends on the product mix and defect prevalence.</div>
+<article><h2>Independent results by product</h2>
+<div class="table"><table><thead><tr><th>Product</th><th>Missed</th><th>Good flagged</th><th>Reviews</th><th>Image AUROC</th><th>Pixel AUROC</th><th>AUPRO@30%</th></tr></thead><tbody id="finalrows"></tbody></table></div>
+<p class="dim">Products are ordered by missed defects. Localization metrics cover only the center crop. All examples in the gallery come from validation.</p></article>
+</section>
+<section id="results" hidden>
+<h1>How many good parts need review?</h1>
+<p>12 products · 1,080 validation images · 600 defective and 480 good. Higher anomaly scores trigger review at or above the cutoff.</p>
+<div class="tools mode"></div>
+<div id="metrics" aria-live="polite"></div>
+<article><div class="flex"><h2>Product breakdown</h2><select id="sort" aria-label="Sort products"><option>Highest rejection rate</option><option>Lowest AUROC</option><option>Product name</option></select></div>
+<div class="table"><table><thead><tr><th>Product</th><th>Good flagged</th><th>False rejects</th><th>Missed / 50</th><th>AUROC</th><th>Crop lost</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="dim" style="margin-top:16px">Amber bars exceed the 35% project target, which applies to the average across products. AUROC measures ranking. Changing the cutoff leaves it unchanged. Crop loss counts annotations fully outside the input.</p></article>
+</section>
+<section id="study" hidden>
+<h1>Why I stopped model expansion</h1>
+<p>I built a PatchCore implementation and compared it with EfficientAD and synthetic defect training. The main challenge was keeping weak defects visible without sending too many good parts for review.</p>
+<div class="grid"><article><h2>From pixels to a decision</h2>
+<p><b>01 &nbsp; Input</b><br>Resize the shorter side to 256 px and take a 224 px center crop. Across 600 defects, the crop removed 18 annotations entirely and clipped another 43.</p>
+<p><b>02 &nbsp; Representation</b><br>Combine WideResNet-50 layer 2 and 3 features. Compare each patch with a 1% coreset of normal examples from the same product using exact nearest neighbors.</p>
+<p><b>03 &nbsp; Inspection</b><br>The largest distance on a 28 × 28 grid becomes the image score. One low-scoring defect can lower the cutoff for the whole product.</p></article>
+<article><h2>What would shipping require?</h2>
+<p>All 12 export hashes and 1,080 archived CPU scores matched. The graphs store FP16 backbone weights and execute in FP32 on CPU.</p>
+<p>Local Linux Docker matched all 1,080 Windows validation scores. Warm inference averaged 75.42 ms across product medians. Peak memory was 709.56 MiB. Switching products took up to 3.10 s.</p>
+<div class="note">Supervised demonstration only. The frozen fallback was evaluated once. Automated acceptance remains unsupported.</div></article></div>
+<article><h2>Three changes that failed the screen</h2><p>Each row compares a fixed neighborhood average against its own peak-score baseline on the same four products. Changes are in percentage points.</p>
+<div class="table"><table><thead><tr><th>Scorer</th><th>Δ AUROC</th><th>Δ false rejects</th><th>Improved products</th><th>New tiny misses</th></tr></thead><tbody id="experiments"></tbody></table></div>
+<div class="note">Native 2 × 2 averaging improved ranking but sent nine more good parts to review. Three previously caught tiny defects became fold misses. I kept the original scorer for this walkthrough.</div></article>
+</section>
+</main><footer>Yassine Ribouh · Offline validation replay · No uploads or live predictions<br>Dataset credit · <a href="https://registry.opendata.aws/visa/">VisA, Zou et al., ECCV 2022</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Private examples include crop guides, annotation and response overlays.</footer>
+<script id="data" type="application/json">{"final":{"candle":{"good":50,"defects":50,"caught":47,"missed":3,"rejected":4,"reviews":51,"image_auroc":0.9812000000000001,"pixel_auroc":0.9848619365946268,"aupro_30":0.9331153148259486},"capsules":{"good":30,"defects":50,"caught":46,"missed":4,"rejected":22,"reviews":68,"image_auroc":0.7493333333333333,"pixel_auroc":0.978766142063274,"aupro_30":0.7219598596006029},"cashew":{"good":25,"defects":50,"caught":50,"missed":0,"rejected":20,"reviews":70,"image_auroc":0.9568,"pixel_auroc":0.9859854755799049,"aupro_30":0.8923559027659893},"chewinggum":{"good":25,"defects":50,"caught":50,"missed":0,"rejected":11,"reviews":61,"image_auroc":0.9944,"pixel_auroc":0.9859004115531483,"aupro_30":0.8142923313544257},"fryum":{"good":25,"defects":50,"caught":50,"missed":0,"rejected":16,"reviews":66,"image_auroc":0.9536,"pixel_auroc":0.9276590486470049,"aupro_30":0.7397775653862093},"macaroni1":{"good":50,"defects":50,"caught":50,"missed":0,"rejected":32,"reviews":82,"image_auroc":0.954,"pixel_auroc":0.9837179149768445,"aupro_30":0.936938413638372},"macaroni2":{"good":50,"defects":50,"caught":45,"missed":5,"rejected":38,"reviews":83,"image_auroc":0.7116000000000001,"pixel_auroc":0.9390760567960468,"aupro_30":0.8645290852846995},"pcb1":{"good":50,"defects":50,"caught":50,"missed":0,"rejected":21,"reviews":71,"image_auroc":0.9516,"pixel_auroc":0.9924633328502904,"aupro_30":0.8789428432098834},"pcb2":{"good":50,"defects":50,"caught":49,"missed":1,"rejected":21,"reviews":70,"image_auroc":0.9568000000000001,"pixel_auroc":0.9758638482888541,"aupro_30":0.7854819728755953},"pcb3":{"good":51,"defects":50,"caught":50,"missed":0,"rejected":29,"reviews":79,"image_auroc":0.944313725490196,"pixel_auroc":0.987590902738254,"aupro_30":0.8503286135141812},"pcb4":{"good":51,"defects":50,"caught":50,"missed":0,"rejected":6,"reviews":56,"image_auroc":0.9992156862745099,"pixel_auroc":0.9770239534522849,"aupro_30":0.8625575737897686},"pipe_fryum":{"good":25,"defects":50,"caught":50,"missed":0,"rejected":4,"reviews":54,"image_auroc":0.9968,"pixel_auroc":0.9860486843120104,"aupro_30":0.9360645852414106}},"products":{"candle":{"good":50,"defects":50,"caught":50,"rejected":6,"oof_missed":1,"oof_rejected":6,"lost":0,"partial":1,"image_auroc":0.992,"warm_median_ms":100.28890000000001,"warm_p90_ms":158.31847000000002},"capsules":{"good":30,"defects":50,"caught":50,"rejected":24,"oof_missed":1,"oof_rejected":24,"lost":7,"partial":9,"image_auroc":0.7826666666666666,"warm_median_ms":71.97739999999999,"warm_p90_ms":76.08706},"cashew":{"good":25,"defects":50,"caught":50,"rejected":20,"oof_missed":1,"oof_rejected":18,"lost":0,"partial":2,"image_auroc":0.9576,"warm_median_ms":95.15684999999999,"warm_p90_ms":133.10939000000002},"chewinggum":{"good":25,"defects":50,"caught":50,"rejected":10,"oof_missed":1,"oof_rejected":10,"lost":0,"partial":0,"image_auroc":0.9896,"warm_median_ms":72.03505,"warm_p90_ms":77.80184},"fryum":{"good":25,"defects":50,"caught":50,"rejected":17,"oof_missed":1,"oof_rejected":17,"lost":0,"partial":1,"image_auroc":0.9392,"warm_median_ms":78.12119999999999,"warm_p90_ms":86.97870999999999},"macaroni1":{"good":50,"defects":50,"caught":50,"rejected":25,"oof_missed":1,"oof_rejected":22,"lost":0,"partial":2,"image_auroc":0.9516,"warm_median_ms":93.8118,"warm_p90_ms":108.00305999999999},"macaroni2":{"good":50,"defects":50,"caught":50,"rejected":40,"oof_missed":1,"oof_rejected":39,"lost":11,"partial":13,"image_auroc":0.768,"warm_median_ms":110.9999,"warm_p90_ms":132.12592},"pcb1":{"good":50,"defects":50,"caught":50,"rejected":26,"oof_missed":1,"oof_rejected":22,"lost":0,"partial":1,"image_auroc":0.9788,"warm_median_ms":92.50319999999999,"warm_p90_ms":112.63680000000002},"pcb2":{"good":50,"defects":50,"caught":50,"rejected":22,"oof_missed":3,"oof_rejected":20,"lost":0,"partial":4,"image_auroc":0.9416,"warm_median_ms":109.40905000000001,"warm_p90_ms":120.53895999999999},"pcb3":{"good":50,"defects":50,"caught":50,"rejected":20,"oof_missed":3,"oof_rejected":18,"lost":0,"partial":10,"image_auroc":0.9572,"warm_median_ms":110.6323,"warm_p90_ms":155.11452000000003},"pcb4":{"good":50,"defects":50,"caught":50,"rejected":10,"oof_missed":1,"oof_rejected":10,"lost":0,"partial":0,"image_auroc":0.9888,"warm_median_ms":105.97534999999999,"warm_p90_ms":106.78537},"pipe_fryum":{"good":25,"defects":50,"caught":50,"rejected":2,"oof_missed":2,"oof_rejected":2,"lost":0,"partial":0,"image_auroc":0.9864,"warm_median_ms":99.3055,"warm_p90_ms":127.23040000000002}},"screens":{"r1_256":{"delta_frr_pp":0.3333333333333333,"delta_auroc_pp":0.22666666666666666,"improved":1,"caught":200,"fold_misses":[7,6],"new_tiny":1,"gates":{"frr":false,"breadth":false,"auroc":true,"recall":true,"misses":true,"tiny":false},"passed":false},"r1_320":{"delta_frr_pp":3.5,"delta_auroc_pp":-0.68,"improved":0,"caught":200,"fold_misses":[4,5],"new_tiny":0,"gates":{"frr":false,"breadth":false,"auroc":false,"recall":true,"misses":false,"tiny":true},"passed":false},"r2_native":{"delta_frr_pp":4.166666666666667,"delta_auroc_pp":0.8566666666666667,"improved":1,"caught":200,"fold_misses":[4,4],"new_tiny":3,"gates":{"frr":false,"breadth":false,"auroc":true,"recall":true,"misses":true,"tiny":false},"passed":false}}}</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), gallery=data.gallery;
+let held=false, current, version=0;
+const pct=v=>(v*100).toFixed(2)+'%', signed=x=>(x>0?'+':'')+x.toFixed(2);
+const product=c=>({pcb4:'PCB 4',pcb3:'PCB 3',pcb2:'PCB 2',pcb1:'PCB 1',macaroni1:'Macaroni 1',macaroni2:'Macaroni 2',pipe_fryum:'Pipe fryum',chewinggum:'Chewing gum'}[c]||c[0].toUpperCase()+c.slice(1));
+function buttons(el,options,value,fn){
+ el.replaceChildren();
+ for(const [k,text] of Object.entries(options)){
+  const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',String(k===value));
+  b.onclick=()=>{for(const other of el.children)other.setAttribute('aria-pressed',String(other===b));fn(k)};
+  el.append(b);
+ }
+}
+const tabs={...(gallery?{inspect:'Inspect a part'}:{}),final:'Holdout',results:'Validation',study:'Engineering'};
+function finalResults(){
+ const rows=Object.entries(data.final).sort((a,b)=>b[1].missed-a[1].missed);
+ const sum=k=>rows.reduce((s,[,r])=>s+r[k],0);
+ const cards=[['Defects flagged',sum('caught')+' / '+sum('defects'),sum('missed')+' missed'],
+ ['Good flagged',sum('rejected')+' / '+sum('good'),pct(sum('rejected')/sum('good'))+' pooled'],
+ ['Total reviews',sum('reviews'),pct(sum('reviews')/(sum('good')+sum('defects')))+' of this sample'],
+ ['Image AUROC',pct(sum('image_auroc')/rows.length),'Equal product weights']];
+ $('finalcards').innerHTML=cards.map(([k,v,t])=>'<article><small>'+k+'</small><b class="big">'+v+'</b><span class="dim">'+t+'</span></article>').join('');
+ for(const [c,r] of rows){
+  const row=$('finalrows').insertRow();
+  for(const v of [product(c),r.missed+' / '+r.defects,r.rejected+' / '+r.good,r.reviews,pct(r.image_auroc),pct(r.pixel_auroc),pct(r.aupro_30)])row.insertCell().textContent=v;
+ }
+}
+finalResults();
+function show(id){for(const k in tabs)$(k).hidden=k!==id}
+const first=Object.keys(tabs)[0];
+buttons($('nav'),tabs,first,show);show(first);
+$('context').textContent=(gallery?'Private replay':'Aggregate report')+'   /   PatchCore 1%   /   Windows CPU';
+function mode(k){
+ held=k==='fold';
+ document.querySelectorAll('.mode').forEach(el=>[...el.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===held))));
+ results();if(current)decision();
+}
+document.querySelectorAll('.mode').forEach(el=>buttons(el,{full:'Full validation',fold:'Five-fold check'},'full',mode));
+function results(){
+ const list=Object.entries(data.products).map(([c,p])=>{const n=held?p.oof_rejected:p.rejected;return {...p,c,n,rate:n/p.good,miss:held?p.oof_missed:p.defects-p.caught}});
+ const sum=k=>list.reduce((s,p)=>s+p[k],0),bad=sum('defects'),good=sum('good'),caught=bad-sum('miss');
+ const cards=[['Good flagged',sum('n')+' / '+good,pct(sum('n')/good)+' pooled'],['Mean rejection',pct(sum('rate')/list.length),'Equal product weights'],['Defects flagged',caught+' / '+bad,sum('miss')+' missed'],['Total reviews',sum('n')+caught,pct((sum('n')+caught)/(bad+good))+' of this sample']];
+ $('metrics').innerHTML='<div class="note">'+(held?'Each image uses a cutoff set on the other four folds of its product. These are reused validation images.':'The lowest defect score sets each product cutoff. Catching all validation defects is guaranteed by this rule. Try the five-fold check.')+'</div><div class="cards">'+cards.map(([k,v,t])=>'<article><small>'+k+'</small><b class="big">'+v+'</b><span class="dim">'+t+'</span></article>').join('')+'</div>';
+ list.sort([(a,b)=>b.rate-a.rate,(a,b)=>a.image_auroc-b.image_auroc,(a,b)=>a.c.localeCompare(b.c)][$('sort').selectedIndex]);
+ $('rows').innerHTML=list.map(p=>`<tr><td><b>${product(p.c)}</b></td><td>${p.n} / ${p.good}</td><td><span class="meter"><i class="${p.rate>.35?'high':''}" style="width:${100*p.rate}%"></i></span>${pct(p.rate)}</td><td>${p.miss}</td><td>${pct(p.image_auroc)}</td><td>${p.lost}</td></tr>`).join('');
+}
+$('sort').onchange=results;results();
+$('experiments').innerHTML=Object.entries(data.screens).map(([k,s])=>`<tr><td>${({r1_256:'Synthetic 256 · 9 × 9',r1_320:'Synthetic 320 · 9 × 9',r2_native:'PatchCore · 2 × 2'})[k]}</td><td>${signed(s.delta_auroc_pp)}</td><td>${signed(s.delta_frr_pp)}</td><td>${s.improved} / 4</td><td>${s.new_tiny}</td></tr>`).join('');
+function decision(){
+ const r=current,t=held?r.held:r.cut,flag=r.score>=t;
+ const reason=r.crop==='lost'?'The entire annotation is outside the crop. Even a flag cannot establish that the model saw the defect.':r.defect?(r.hit?'The peak center falls inside the annotation.':'The peak center falls outside the annotation. A strong response can occur away from the defect.'):(flag?'This good part would require unnecessary review. Its nearest normal reference was too far away at the strongest patch.':'This good part scored below the cutoff.');
+ $('outcome').innerHTML=`<b class="big">${flag?'Send to review':'No flag'}</b><p>${r.defect?'Defective':'Good'} part · ${r.defect?(flag?'Defect flagged':'Missed defect'):(flag?'False reject':'Correctly cleared')}</p>
+ <dl>${[['Image score',r.score],['Cutoff',t],['Margin',r.score-t]].map(([k,v])=>'<div><dt>'+k+'</dt><dd title="'+v+'">'+v.toFixed(5)+'</dd></div>').join('')}</dl>
+ <p class="dim">Score ≥ cutoff triggers review. Values are rounded for display only. ${held?'The cutoff excludes this fold.':'The lowest defect sets the cutoff.'}</p>
+ <div class="note ${flag===r.defect&&(!r.defect||r.hit)?'ok':''}">${reason}</div>`;
+}
+async function load(src){const im=new Image();im.src=src;await im.decode();return im}
+let draw=()=>{};
+async function selectCase(name){
+ const token=++version,r=current=gallery[$('category').value][name];decision();
+ const cv=$('photo');cv.width=1;cv.height=1;draw=()=>{};
+ const im=await load('data:image/jpeg;base64,'+r.photo);
+ const mask=r.mask?await load('data:image/png;base64,'+r.mask):null;
+ if(token!==version)return;
+ const w=cv.width=im.width,h=cv.height=im.height,ctx=cv.getContext('2d');
+ const [x,y,right,bottom]=r.box.map((v,i)=>v*(i%2?h:w)),cw=right-x,ch=bottom-y;
+ const min=Math.min(...r.grid),max=Math.max(...r.grid),peak=r.grid.indexOf(max);
+ const map=document.createElement('canvas');map.width=map.height=28;
+ const mc=map.getContext('2d');
+ r.grid.forEach((v,i)=>{const a=(v-min)/(max-min||1);mc.fillStyle='rgba(255,'+Math.round(45+200*a)+','+Math.round(160*a**5)+','+a**2+')';mc.fillRect(i%28,Math.floor(i/28),1,1)});
+ let overlay;
+ if(mask){
+  overlay=document.createElement('canvas');overlay.width=w;overlay.height=h;
+  const g=overlay.getContext('2d');g.drawImage(mask,0,0,w,h);
+  const pixels=g.getImageData(0,0,w,h),a=pixels.data;
+  for(let i=0;i<a.length;i+=4){a[i+3]=a[i]?220:0;a[i]=0;a[i+1]=255;a[i+2]=255}
+  g.putImageData(pixels,0,0);
+ }
+ draw=()=>{
+ ctx.drawImage(im,0,0);ctx.fillStyle='#06182188';ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(x,y,cw,ch);ctx.fill('evenodd');
+ if($('heat').checked){ctx.globalAlpha=$('alpha').value/100;ctx.drawImage(map,x,y,cw,ch);ctx.globalAlpha=1}
+ if(overlay&&$('truth').checked)ctx.drawImage(overlay,0,0);
+ ctx.lineWidth=w/400;ctx.strokeStyle='white';ctx.strokeRect(x,y,cw,ch);
+ ctx.beginPath();ctx.arc(x+(peak%28+.5)*cw/28,y+(Math.floor(peak/28)+.5)*ch/28,w/65,0,Math.PI*2);
+ ctx.strokeStyle='#122322';ctx.lineWidth=w/150;ctx.stroke();ctx.lineWidth=w/290;ctx.strokeStyle='white';ctx.stroke()
+ };draw();
+}
+if(gallery){
+ for(const c in gallery)$('category').add(new Option(product(c),c));
+ $('category').onchange=()=>{const names=Object.keys(gallery[$('category').value]);buttons($('cases'),Object.fromEntries(names.map(n=>[n,n])),names[0],selectCase);selectCase(names[0])};
+ for(const id of ['truth','heat','alpha'])$(id).oninput=()=>draw();
+ $('category').onchange();
+}
+</script></html>

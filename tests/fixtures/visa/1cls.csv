@@ -1,0 +1,4 @@
+object,split,label,image,mask
+board,train,normal,board/Data/Images/Normal/001.png,
+board,test,normal,board/Data/Images/Normal/002.png,
+board,test,anomaly,board/Data/Images/Anomaly/003.png,board/Data/Masks/Anomaly/003.png

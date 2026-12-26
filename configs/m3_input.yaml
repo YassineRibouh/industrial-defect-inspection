@@ -1,0 +1,6 @@
+# Shared preprocessing for all M3 PatchCore and EfficientAD candidates.
+# Use for training and validation of every candidate.
+# M2b selection rule: 549abcc, results/input_study_val.csv.
+resize: 256
+crop: 224
+letterbox: false

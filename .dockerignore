@@ -1,0 +1,12 @@
+**
+!requirements/
+!requirements/linux-cpu.lock
+!configs/
+!configs/local_demo.json
+!src/
+!src/defect_inspect/
+!src/defect_inspect/__init__.py
+!src/defect_inspect/inference.py
+!src/defect_inspect/api/
+!src/defect_inspect/api/__init__.py
+!src/defect_inspect/api/main.py
