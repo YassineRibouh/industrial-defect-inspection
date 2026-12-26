@@ -1,16 +1,45 @@
 # VisA defect inspection
 
-**How much manual inspection does it take to catch nearly every defect?** Across 12 product categories, a PatchCore detector caught **587 of 600 defects** on the holdout. It also sent **224 of 482 good parts** to an operator.
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
+![PyTorch training](https://img.shields.io/badge/PyTorch-training-EE4C2C?style=flat&logo=pytorch&logoColor=white)
+![ONNX Runtime CPU](https://img.shields.io/badge/ONNX%20Runtime-CPU-335C81?style=flat&logo=onnx&logoColor=white)
+![FastAPI API](https://img.shields.io/badge/FastAPI-API-009688?style=flat&logo=fastapi&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)
+![License MIT](https://img.shields.io/badge/License-MIT-485767?style=flat)
+
+**How much manual inspection does it take to catch nearly every defect?** Across 12 product categories, a PatchCore detector caught **587 of 600 defects** on the holdout. It also flagged **224 of 482 good parts** for review.
 
 ![PCB3 validation example showing the original board, 224 × 224 model crop, anomaly heatmap and Review decision](docs/inspection.png)
 
-**Why this board went to review.** The strongest response is near the component at the lower right. The score of **76.86** exceeded the PCB3 cutoff of **33.43**. The validation label confirms a defective part. The heatmap shows where the model responded, and each image has its own color scale.
+**Why this board went to review.** The strongest response is near the component at the lower right. The score of **76.86** exceeded the PCB3 cutoff of **33.43**. The validation label confirms a defective part.
 
 *Validation image from [VisA, Zou et al.](docs/attribution.md), resized, cropped and overlaid in the local app. The displayed time is for this request.*
 
-## Explore the results
+## When a good board triggers an alarm
+
+![Normal PCB4 validation board, model crop and archived anomaly overlay with a peak near the upper-left mounting hole](docs/pcb4-false-alarm.jpg)
+
+**PCB4 · False positive.** This board is labeled good. The strongest response falls near the upper-left mounting hole. At **38.01**, its score exceeded the PCB4 cutoff of **31.14**. I chose the highest-scoring good PCB4 validation image to show an extreme case. The overlay alone cannot tell us why that area looked unusual.
+
+Scores measure distance from familiar patches. Compare each score with its product cutoff. The colors are scaled separately for each image.
+
+*Image from [VisA, Zou et al.](docs/attribution.md). The overlay uses the recorded 28 × 28 validation map.*
+
+## Results
 
 Download [the interactive report](docs/validation.html) using GitHub’s **Download raw file** button and open it in a browser. It works offline without Python, model weights or a dataset download. Select **Holdout** to compare products.
+
+I split the VisA test partition into validation and holdout sets. I used validation to compare models and set cutoffs, then froze both before evaluating the holdout.
+
+| Metric | Validation | Independent holdout |
+|---|---:|---:|
+| Image AUROC | 93.61% | **92.91%** |
+| Pixel AUROC | 97.50% | **97.54%** |
+| AUPRO up to 30% false positive rate | 83.66% | **85.14%** |
+| Defect recall | 100% | **97.83%** |
+| Good parts flagged | 46.25% | **46.47%** |
+
+AUROC and AUPRO give each product equal weight. Recall and false alarms pool individual images. The table below shows what those rates mean for the holdout workload.
 
 | Independent holdout · 1,082 images | Sent to review | No flag |
 |---|---:|---:|
@@ -18,11 +47,26 @@ Download [the interactive report](docs/validation.html) using GitHub’s **Downl
 | Good | 224 | 258 |
 | **Total** | **811** | **271** |
 
-The detector reached **97.83% recall** at a **46.47% false alarm rate**. Nine of the 13 misses came from two products, capsules and macaroni 2. With 13 defective parts among the 271 unflagged images, I would keep an operator in the loop and avoid automatic acceptance.
+An operator would review **811 of 1,082 images** in this sample. Nine of the 13 misses came from two products, capsules and macaroni 2. With 13 defective parts among the 271 unflagged images, I would keep an operator in the loop and avoid automatic acceptance.
 
 [Per-product results and evaluation protocol](docs/p5.md) · [Model selection](docs/selection.md) · [Aggregate data](results/p5_holdout.json)
 
-## How the inspection works
+## System architecture
+
+```mermaid
+flowchart TD
+    A[VisA training and validation] --> B[PatchCore]
+    A --> C[EfficientAD-S]
+    B --> D[Compare 12 export configurations]
+    C --> D
+    D --> E[Freeze PatchCore and product cutoffs]
+    E --> F[ONNX Runtime on CPU]
+    F --> G[Holdout evaluation]
+    F --> H[FastAPI]
+    H --> I[Gradio inspection view]
+```
+
+### How the inspection works
 
 1. **Learn normal appearance.** A WideResNet-50 extracts patch features from good parts. Each product has its own memory bank containing a 1% sample selected for coverage.
 2. **Score a new image.** Resize the short edge to 256 pixels and take a 224 × 224 center crop. Compare each patch with its nearest stored example. The largest distance sets the image score.
@@ -30,7 +74,14 @@ The detector reached **97.83% recall** at a **46.47% false alarm rate**. Nine of
 
 The crop excluded 18 entire validation defect annotations and clipped 43 more. Even a strong heatmap inside the crop cannot establish coverage of the whole part.
 
-## What changed during development
+## Engineering contributions
+
+- Implemented [PatchCore feature extraction and coreset selection](src/defect_inspect/patchcore.py) and compared backbone and input changes in controlled runs.
+- Built the [ONNX export](scripts/export_patchcore.py) and checked score and decision agreement across CPU environments.
+- Packaged the [inspection API](src/defect_inspect/api/main.py) and [Gradio interface](demo/ui/app.py) as separate Docker services.
+- Evaluated the frozen model on the holdout and [documented the recovery of 34 missing maps](docs/p5.md#execution-and-interruption-record). Each image contributed one decision.
+
+### What changed during development
 
 | Stage | Finding |
 |---|---|
@@ -40,11 +91,22 @@ The crop excluded 18 entire validation defect annotations and clipped 43 more. E
 | M3 | EfficientAD-S ranked images better but flagged more good parts. |
 | V2 | No candidate met both selection targets. I froze the PatchCore fallback for evaluation. |
 
-## Code and tests
+## CPU deployment
 
-[PatchCore](src/defect_inspect/patchcore.py) · [ONNX inference](src/defect_inspect/inference.py) · [FastAPI](src/defect_inspect/api/main.py) · [Gradio interface](demo/ui/app.py)
+I tested the [inference pipeline](src/defect_inspect/inference.py) in a Linux container with a four-CPU quota. Timings describe this setup and workload.
 
-Linux CPU inference matched all 1,080 reference validation scores. Warm median inference ranged from 62.54 to 85.40 ms across products. Switching products took up to 3.10 seconds.
+| Measurement | Result |
+|---|---:|
+| Runtime | ONNX Runtime CPU |
+| Warm median inference by product | 62.54 to 85.40 ms |
+| Warm p90 inference by product | 63.93 to 93.05 ms |
+| Exact matches against Windows validation scores | 1,080 / 1,080 |
+| Changed review decisions | 0 |
+| Slowest measured product switch over HTTP | 3.10 s |
+
+Switching products loads a different model. For a line inspecting one product at a time, warm inference is the more useful measurement. A mixed-product line would need a separate throughput test.
+
+## Run the tests
 
 Run the API and preprocessing tests in a fresh Python 3.12 environment from the repository root.
 
