@@ -13,6 +13,9 @@ dist/
 # Local settings, datasets and model artifacts
 .env
 /data/
+/splits/
+/results/efficientad/
+/results/own_patchcore_*_val.*
 /models/
 artifacts/
 /mlruns/
