@@ -1,5 +1,6 @@
 # VisA defect inspection
 
+[![CI](https://github.com/YassineRibouh/industrial-defect-inspection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YassineRibouh/industrial-defect-inspection/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![PyTorch training](https://img.shields.io/badge/PyTorch-training-EE4C2C?style=flat&logo=pytorch&logoColor=white)
 ![ONNX Runtime CPU](https://img.shields.io/badge/ONNX%20Runtime-CPU-335C81?style=flat&logo=onnx&logoColor=white)
