@@ -48,7 +48,7 @@ AUROC and AUPRO give each product equal weight. Recall and false alarms pool ind
 | Good | 224 | 258 |
 | **Total** | **811** | **271** |
 
-An operator would review **811 of 1,082 images** in this sample. Nine of the 13 misses came from two products, capsules and macaroni 2. With 13 defective parts among the 271 unflagged images, I would keep an operator in the loop and avoid automatic acceptance.
+An operator would review **811 of 1,082 images** in this sample. Of the 271 unflagged images, 13 were defective.
 
 [Per-product results and evaluation protocol](docs/p5.md) · [Model selection](docs/selection.md) · [Aggregate data](results/p5_holdout.json)
 
@@ -101,8 +101,6 @@ flowchart TD
 2. **Score a new image.** Resize the short edge to 256 pixels and take a 224 × 224 center crop. Compare each patch with its nearest stored example. The largest distance sets the image score.
 3. **Decide.** Flag scores at or above the lowest validation defect score for that product. This caught every validation defect by construction. The cutoffs stayed fixed for the holdout.
 
-The crop excluded 18 entire validation defect annotations and clipped 43 more. Even a strong heatmap inside the crop cannot establish coverage of the whole part.
-
 ## Engineering contributions
 
 - Implemented [PatchCore feature extraction and coreset selection](src/defect_inspect/patchcore.py) and compared backbone and input changes in controlled runs.
@@ -135,6 +133,45 @@ I tested the [inference pipeline](src/defect_inspect/inference.py) in a Linux co
 
 Switching products loads a different model. For a line inspecting one product at a time, warm inference is the more useful measurement. A mixed-product line would need a separate throughput test.
 
+## How to reproduce
+
+The commands below fit a fresh PatchCore 1% bank for PCB1 and check an FP32 ONNX export against PyTorch. The frozen FP16 demo uses a separate set of artifacts. For a quick check without weights or data, [run the tests](#run-the-tests).
+
+<details>
+<summary>Prepare VisA, fit PatchCore and verify the export</summary>
+
+Start in a fresh clone with an activated Python 3.12 environment. The [download script](scripts/download_data.py) uses anomalib to prepare [VisA](https://registry.opendata.aws/visa/) in `data/visa/`. The first fit downloads pretrained WideResNet-50 weights. Allow space for the dataset and several GB of working memory.
+
+```sh
+python -m pip install -e ".[train]" -r requirements/local.txt onnx==1.21.0 onnxscript==0.6.1 safetensors
+python scripts/download_data.py
+python scripts/make_splits.py
+```
+
+The [split script](scripts/make_splits.py) groups official test metadata by product and label, sorts and shuffles each group with seed **42**, then assigns the first half to validation and the rest to holdout. The fit uses official training normals. Only validation is scored. Leave the holdout closed.
+
+```sh
+python scripts/run_own_patchcore.py --category pcb1 --save-dir artifacts/pcb1
+python scripts/export_patchcore.py --category pcb1 --data-root data/visa --bank artifacts/pcb1/bank.pt --weights artifacts/pcb1/backbone.safetensors --output-dir artifacts/pcb1/export
+```
+
+Use a new output directory for each fit. Check `artifacts/pcb1/export/parity.json` before using `model.onnx`. A failed parity check exits with an error and writes a separate failure report.
+
+</details>
+
+<details>
+<summary>Train EfficientAD-S on one product (CUDA)</summary>
+
+With the same VisA setup and a CUDA build of PyTorch, place the [small teacher](https://github.com/open-edge-platform/anomalib/releases/tag/efficientad_pretrained_weights) at `data/weights-cache/efficientad_pretrained_weights/pretrained_teacher_small.pth`. Extract [Imagenette 320](https://github.com/fastai/imagenette#the-datasets) under `data/weights-cache/`.
+
+```sh
+python scripts/run_efficientad.py --category pcb1 --seed 0 --max-steps 70000 --input-config configs/efficientad_stock_256.yaml --imagenette-train data/weights-cache/imagenette2-320/train
+```
+
+The original seed-0 runs used an RTX 4060 Laptop GPU for candle and NVIDIA A100 GPUs for the other 11 products. Export benchmarks used an Intel Core i7-14700HX and the RTX 4060 Laptop GPU.
+
+</details>
+
 ## Run the tests
 
 Run the API and preprocessing tests in a fresh Python 3.12 environment from the repository root.
@@ -145,5 +182,20 @@ python -m pytest -q tests/test_smoke.py tests/test_local_inference.py tests/test
 ```
 
 The live Docker demo requires separately prepared model files and examples. The [interactive report](https://yassineribouh.github.io/industrial-defect-inspection/validation.html) displays recorded results and runs without those assets.
+
+## Limitations
+
+- **Crop coverage.** The 224 × 224 center crop excluded 18 validation defect annotations entirely and clipped 43 more. An anomaly outside the crop can go unseen.
+- **Small defects.** Subtle flaws in capsules and macaroni2 are difficult to detect. Together these products accounted for [9 of the 13 holdout misses](docs/p5.md). The counts alone cannot establish the cause of each miss.
+- **Supervised use only.** The detector missed 13 defects and flagged 224 good parts. Keep a human reviewer involved. The benchmark mix cannot predict a factory’s review workload.
+- **Environment differences.** Historical training used PyTorch 2.5.1 with anomalib 2.7.0. The public training extra pairs PyTorch 2.10.0 with anomalib 2.7.0 to match the export toolchain. A fresh fit may produce different scores.
+
+## Next steps
+
+1. Compare full-resolution and overlapping tiled inputs for defects near the edges.
+2. Evaluate separate accept, review and reject zones against a defined inspection budget.
+3. Recompute EfficientAD map normalization from INT8 calibration outputs and measure the effect on false alarms.
+
+These proposals would need fresh evaluation data. The existing holdout stays closed.
 
 **Yassine Ribouh** · [MIT license for code](LICENSE) · [Dataset and method credits](docs/attribution.md)

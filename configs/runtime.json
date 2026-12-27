@@ -1,0 +1,5 @@
+{
+  "threads": 4,
+  "inter_op_threads": 0,
+  "flush_denormal": true
+}
