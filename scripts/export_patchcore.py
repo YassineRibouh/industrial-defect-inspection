@@ -1,7 +1,6 @@
 """Export and verify own PatchCore 1% in FP32, one category at a time."""
 
 import argparse
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -194,16 +193,14 @@ def main() -> None:
 
     configure_cpu()
     val_csv = ROOT / "splits" / "val.csv"
-    with (ROOT / "results/speed_accuracy_val.csv").open(
-        newline="", encoding="utf-8-sig"
-    ) as stream:
-        (candidate,) = [
-            r
-            for r in csv.DictReader(stream)
-            if r["category"] == args.category
-            and r["model"] == "own_patchcore_wrn50_1pct"
-            and r["split"] == "val"
-        ]
+    # Each training image contributes a 28 x 28 grid before 1% selection.
+    train = VisaDataset(
+        args.data_root,
+        args.data_root / "split_csv/1cls.csv",
+        args.category,
+        split="train",
+    )
+    expected_vectors = max(1, len(train) * 28 * 28 // 100)
     val = VisaDataset(args.data_root, val_csv, args.category, resize=RESIZE, crop=CROP)
     fixture_root = ROOT / "tests" / "fixtures" / "visa"
     fixture_datasets = [
@@ -219,11 +216,13 @@ def main() -> None:
         raise ValueError("Expected exactly three repository fixtures")
     samples.extend(("val", val, index) for index in range(len(val)))
     archive = torch.load(args.bank, weights_only=True, map_location="cpu", mmap=True)
+    if archive.get("category", args.category) != args.category:
+        raise ValueError("Bank category does not match the requested product")
     if archive["geometry"] != {"resize": RESIZE, "crop": CROP, "letterbox": False}:
         raise ValueError("The saved bank does not use 256 resize and 224 center crop")
     bank = archive["bank"][: archive["counts"][1]].clone()
     if (
-        bank.shape != (int(candidate["bank_vectors"]), 1536)
+        bank.shape != (expected_vectors, 1536)
         or bank.dtype != torch.float32
     ):
         raise ValueError("Unexpected FP32 1% bank shape or dtype")

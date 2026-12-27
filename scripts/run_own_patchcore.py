@@ -57,7 +57,12 @@ def main() -> None:
     parser.add_argument(
         "--scores-dir", type=Path, help="Save per-image validation scores here."
     )
+    parser.add_argument(
+        "--save-dir", type=Path, help="Save a fresh bank and matching backbone for export."
+    )
     args = parser.parse_args()
+    if args.save_dir is not None and args.save_dir.exists():
+        parser.error("--save-dir must be a new directory")
     root = Path("data/visa")
     train = VisaDataset(root, root / "split_csv/1cls.csv", args.category, split="train")
     val = VisaDataset(root, Path("splits/val.csv"), args.category)
@@ -71,6 +76,24 @@ def main() -> None:
         device
     )
     del flat
+    if args.save_dir is not None:
+        from safetensors.torch import save_file
+
+        args.save_dir.mkdir(parents=True)
+        torch.save(
+            {
+                "category": args.category,
+                "geometry": {"resize": 256, "crop": 224, "letterbox": False},
+                "counts": {1: len(bank)},
+                "bank": bank.cpu(),
+                "seed": 42,
+            },
+            args.save_dir / "bank.pt",
+        )
+        save_file(
+            {k: v.cpu().contiguous() for k, v in extractor.backbone.state_dict().items()},
+            str(args.save_dir / "backbone.safetensors"),
+        )
     scores, heatmaps, targets, masks = [], [], [], []
     print(f"Scoring {len(val)} validation images", flush=True)
     for images, labels, mask in DataLoader(val, batch_size=4):
@@ -119,7 +142,8 @@ def main() -> None:
                     raise ValueError("Validation predictions do not match the manifest")
                 output.writerow((args.category, entry["image"], entry["label"], score))
         pending.replace(target)
-    dest = Path("results") / f"own_patchcore_{args.category}_val.csv"
+    output = args.save_dir if args.save_dir is not None else Path("results")
+    dest = output / f"own_patchcore_{args.category}_val.csv"
     with dest.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=row, lineterminator="\n")
         writer.writeheader()
