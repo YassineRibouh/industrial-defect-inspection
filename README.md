@@ -28,7 +28,7 @@ Scores measure distance from familiar patches. Compare each score with its produ
 
 ## Results
 
-Download [the interactive report](docs/validation.html) using GitHub’s **Download raw file** button and open it in a browser. It works offline without Python, model weights or a dataset download. Select **Holdout** to compare products.
+**[Open the interactive evaluation report](https://yassineribouh.github.io/industrial-defect-inspection/validation.html)** to compare all 12 products. Switch between **Holdout**, **Validation** and **Engineering** to explore the results and design decisions. No installation is required.
 
 I split the VisA test partition into validation and holdout sets. I used validation to compare models and set cutoffs, then froze both before evaluating the holdout.
 
@@ -116,6 +116,6 @@ python -m pip install -e . -r requirements/api-test.txt
 python -m pytest -q tests/test_smoke.py tests/test_local_inference.py tests/test_api.py
 ```
 
-The live Docker demo requires separately prepared model files and examples. The offline report contains recorded results and runs without those assets.
+The live Docker demo requires separately prepared model files and examples. The [interactive report](https://yassineribouh.github.io/industrial-defect-inspection/validation.html) displays recorded results and runs without those assets.
 
 **Yassine Ribouh** · [MIT license for code](LICENSE) · [Dataset and method credits](docs/attribution.md)
