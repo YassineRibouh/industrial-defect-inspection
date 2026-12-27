@@ -52,6 +52,34 @@ An operator would review **811 of 1,082 images** in this sample. Nine of the 13 
 
 [Per-product results and evaluation protocol](docs/p5.md) · [Model selection](docs/selection.md) · [Aggregate data](results/p5_holdout.json)
 
+## Speed vs accuracy
+
+**PatchCore 1% FP16 flagged the fewest good parts.** EfficientAD-S FP16 ranked images best, but sent 22 more good parts to review. Each export used its own per-product cutoff to catch all 600 validation defects. Only the [frozen fallback](docs/selection.md) went to the holdout.
+
+| Model | Storage | Val image AUROC | Good flagged / 480 | CPU median (ms) | GPU median (ms) | MB / product |
+|---|---|---:|---:|---:|---:|---:|
+| PatchCore 1% | FP32 | 0.9362 | 223 | 89.48 | 18.80 | 135.57 |
+| **PatchCore 1%** | **FP16** | 0.9361 | **222** | 97.23 | 18.89 | 85.93 |
+| PatchCore 1% | INT8 | 0.9325 | 259 | **64.24** | N/M | 60.06 |
+| PatchCore 5% | FP32 | 0.9347 | 244 | 266.24 | 37.06 | 274.98 |
+| PatchCore 5% | FP16 | 0.9346 | 243 | 262.99 | 37.02 | 225.34 |
+| PatchCore 5% | INT8 | 0.9283 | 303 | 238.83 | N/M | 199.47 |
+| PatchCore 10% | FP32 | 0.9300 | 250 | 459.92 | 60.13 | 449.24 |
+| PatchCore 10% | FP16 | 0.9300 | 250 | 435.91 | 59.78 | 399.60 |
+| PatchCore 10% | INT8 | 0.9224 | 283 | 462.36 | N/M | 373.71 |
+| EfficientAD-S | FP32 | 0.9464 | 243 | 199.76 | 21.94 | 32.62 |
+| EfficientAD-S | FP16 | **0.9465** | 244 | 201.65 | 22.48 | 16.52 |
+| EfficientAD-S | INT8 | 0.8829 | 304 | 217.40 | N/M | 8.26 |
+
+[Validation metrics](results/exported_val_mean.csv) average AUROC and file size across 12 products. [Benchmarks](results/benchmark_exported.csv) report one median per product. The table takes the median of those 12 timings on an i7-14700HX (four threads) and an RTX 4060 Laptop GPU. **N/M** means unmeasured because profiling found no CUDA INT8 convolution.
+
+- **FP16 saved space.** EfficientAD-S nearly halved in size. PatchCore 1% shrank by 37% because its bank stayed FP32. Both ran in FP32 on CPU and GPU.
+- **The fastest CPU export cost more reviews.** PatchCore 1% INT8 flagged 37 more good parts than its FP16 counterpart.
+- **EfficientAD-S lost accuracy in INT8.** Only 7 of 22 convolutions ran in INT8. Map normalization retained FP32-derived quantiles. Their contribution to the drop remains untested.
+- **Larger banks cost more.** Moving from 1% to 5% or 10% increased latency and memory use without improving image AUROC or reducing false alarms.
+
+All **48/48 FP32 exports** passed scale-aware score and heatmap tolerances with matching validation AUROC and rejection counts. Disabling cuDNN TF32 reduced the maximum PyTorch GPU vs ONNX score gap on PCB3 from 0.187973 to 0.000168.
+
 ## System architecture
 
 ```mermaid
